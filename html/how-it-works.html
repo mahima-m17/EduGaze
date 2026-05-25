@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGazer | How it Works</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #f1f5f9;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Top Nav ── */
+        .top-bar {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 1.5rem;
+            height: 52px;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+        }
+        .logo { display: flex; align-items: center; gap: .5rem; font-weight: 700; color: #1e293b; font-size: .95rem; }
+        .logo svg { width: 20px; height: 20px; color: #2563eb; }
+        .top-nav { display: flex; gap: .25rem; }
+        .top-nav a {
+            text-decoration: none;
+            font-size: .8rem;
+            font-weight: 500;
+            color: #64748b;
+            padding: .35rem .7rem;
+            border-radius: .4rem;
+            transition: all .15s;
+        }
+        .top-nav a:hover { background: #f1f5f9; color: #1e293b; }
+        .top-nav a.active { background: #dbeafe; color: #1d4ed8; }
+
+        /* ── Step Progress Bar ── */
+        .progress-bar-wrap {
+            background: white;
+            border-bottom: 1px solid #e2e8f0;
+            padding: .6rem 1.5rem;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .step-track {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+        .track-step {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            position: relative;
+        }
+        .track-step:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 12px;
+            left: 50%;
+            width: 100%;
+            height: 2px;
+            background: #e2e8f0;
+            z-index: 0;
+            transition: background .4s;
+        }
+        .track-step.done:not(:last-child)::after { background: #2563eb; }
+        .track-dot {
+            width: 24px; height: 24px;
+            border-radius: 50%;
+            background: #e2e8f0;
+            border: 2px solid #cbd5e1;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .65rem; font-weight: 700;
+            color: #94a3b8;
+            z-index: 1;
+            transition: all .3s;
+            position: relative;
+        }
+        .track-step.active .track-dot {
+            background: #2563eb; border-color: #1d4ed8; color: white;
+            box-shadow: 0 0 0 4px #dbeafe;
+        }
+        .track-step.done .track-dot { background: #2563eb; border-color: #1d4ed8; color: white; }
+        .track-label {
+            font-size: .6rem; color: #94a3b8; margin-top: .25rem;
+            max-width: 60px; text-align: center; line-height: 1.2;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .track-step.active .track-label { color: #2563eb; font-weight: 600; }
+
+        /* ── 4-Panel Grid ── */
+        .grid-4 {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: .75rem;
+            padding: .75rem;
+            min-height: 0;
+        }
+        .panel {
+            background: white;
+            border-radius: .75rem;
+            border: 1px solid #e2e8f0;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        .panel-header {
+            padding: .6rem 1rem;
+            border-bottom: 1px solid #f1f5f9;
+            display: flex;
+            align-items: center;
+            gap: .5rem;
+            flex-shrink: 0;
+        }
+        .panel-header .ph-icon {
+            width: 22px; height: 22px;
+            background: #dbeafe;
+            border-radius: .35rem;
+            display: flex; align-items: center; justify-content: center;
+            color: #2563eb;
+        }
+        .panel-header .ph-icon svg { width: 13px; height: 13px; }
+        .panel-title { font-size: .8rem; font-weight: 600; color: #475569; }
+        .panel-sub { font-size: .7rem; color: #94a3b8; margin-left: auto; }
+        .panel-body { flex: 1; min-height: 0; padding: .75rem; display: flex; flex-direction: column; }
+
+        /* D3 Panel */
+        #d3-panel { grid-column: 1; grid-row: 1; }
+        #d3-canvas { width: 100%; flex: 1; min-height: 0; }
+
+        /* Chart Panel */
+        #chart-panel { grid-column: 1; grid-row: 2; }
+        .chart-inner { flex: 1; min-height: 0; position: relative; }
+
+        /* Steps Panel */
+        #steps-panel { grid-column: 2; grid-row: 1; }
+        .steps-scroll { flex: 1; overflow-y: auto; min-height: 0; }
+        .step-row {
+            display: flex; align-items: center; gap: .6rem;
+            padding: .45rem .6rem;
+            border-radius: .4rem;
+            cursor: pointer;
+            transition: background .15s;
+            position: relative;
+        }
+        .step-row:not(:last-child)::after {
+            content: ''; position: absolute;
+            left: 1.1rem; top: calc(100% + 0px);
+            width: 2px; height: 6px; background: #e2e8f0;
+        }
+        .step-row:hover { background: #f8fafc; }
+        .step-row.active { background: #eff6ff; }
+        .step-row.done .sr-dot { background: #2563eb; color: white; }
+        .step-row.active .sr-dot { background: #2563eb; color: white; box-shadow: 0 0 0 3px #dbeafe; }
+        .sr-dot {
+            width: 22px; height: 22px; border-radius: 50%;
+            background: #e2e8f0; color: #94a3b8;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .62rem; font-weight: 700; flex-shrink: 0;
+            transition: all .3s;
+        }
+        .sr-label { font-size: .78rem; font-weight: 500; color: #64748b; }
+        .step-row.active .sr-label { color: #1d4ed8; font-weight: 600; }
+        .sr-phase { font-size: .62rem; color: #94a3b8; margin-left: auto; white-space: nowrap; }
+
+        /* Detail Panel */
+        #detail-panel { grid-column: 2; grid-row: 2; }
+        .detail-inner { flex: 1; display: flex; flex-direction: column; gap: .6rem; min-height: 0; }
+        .d-phase { font-size: .65rem; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: #94a3b8; }
+        .d-title { font-size: 1rem; font-weight: 700; color: #1e293b; line-height: 1.3; }
+        .d-body { font-size: .8rem; color: #475569; line-height: 1.6; flex: 1; }
+        .d-badges { display: flex; flex-wrap: wrap; gap: .35rem; }
+        .badge {
+            font-size: .67rem; font-weight: 600;
+            padding: .2rem .5rem; border-radius: 99px;
+        }
+        .badge-blue { background: #dbeafe; color: #1d4ed8; }
+        .badge-green { background: #dcfce7; color: #15803d; }
+        .badge-purple { background: #f3e8ff; color: #7c3aed; }
+        .badge-orange { background: #ffedd5; color: #ea580c; }
+        .badge-red { background: #fee2e2; color: #dc2626; }
+        .d-nav { display: flex; gap: .5rem; margin-top: auto; }
+        .d-nav button {
+            flex: 1; padding: .55rem;
+            border-radius: .45rem; border: none;
+            font-size: .8rem; font-weight: 600; cursor: pointer;
+            transition: all .2s;
+        }
+        .btn-prev { background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0 !important; }
+        .btn-prev:hover:not(:disabled) { background: #e2e8f0; }
+        .btn-next { background: #2563eb; color: white; }
+        .btn-next:hover { background: #1d4ed8; }
+        button:disabled { opacity: .3; cursor: not-allowed; }
+
+        /* D3 */
+        .d3-node circle { transition: all .4s ease; }
+        .d3-node text { font-family: 'Inter', sans-serif; pointer-events: none; }
+        .d3-link { fill: none; stroke-width: 2; transition: all .5s; }
+        @keyframes gpulse {
+            0%,100% { opacity: .3; }
+            50% { opacity: .8; }
+        }
+        .ag { fill: none; animation: gpulse 1.5s ease-in-out infinite; }
+    </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<div class="top-bar">
+    <div class="logo">
+        <i data-lucide="eye"></i>
+        WebGazer
+    </div>
+    <nav class="top-nav">
+        <a href="project-overview.html">Overview</a>
+        <a href="project-structure.html">Structure</a>
+        <a href="technology-stack.html">Tech Stack</a>
+        <a href="working-status.html">Status</a>
+        <a href="system-report.html">Report</a>
+        <a href="how-it-works.html" class="active">How it Works</a>
+    </nav>
+</div>
+
+<!-- STEP PROGRESS TRACK -->
+<div class="progress-bar-wrap">
+    <div class="step-track" id="stepTrack"></div>
+</div>
+
+<!-- 4-PANEL GRID -->
+<div class="grid-4">
+
+    <!-- Panel A: D3 Network -->
+    <div class="panel" id="d3-panel">
+        <div class="panel-header">
+            <div class="ph-icon"><i data-lucide="git-fork"></i></div>
+            <span class="panel-title">System Architecture</span>
+            <span class="panel-sub" id="active-link-label">Idle</span>
+        </div>
+        <div class="panel-body" style="padding:.5rem">
+            <svg id="d3-canvas"></svg>
+        </div>
+    </div>
+
+    <!-- Panel B: Dynamic Visualization -->
+    <div class="panel" id="chart-panel">
+        <div class="panel-header">
+            <div class="ph-icon"><i data-lucide="bar-chart-2"></i></div>
+            <span class="panel-title" id="chart-panel-title">Activity View</span>
+        </div>
+        <div class="panel-body">
+            <div class="chart-inner">
+                <canvas id="mainChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Panel C: Step Navigator -->
+    <div class="panel" id="steps-panel">
+        <div class="panel-header">
+            <div class="ph-icon"><i data-lucide="list-ordered"></i></div>
+            <span class="panel-title">Session Lifecycle</span>
+            <span class="panel-sub" id="step-counter">1 / 8</span>
+        </div>
+        <div class="panel-body" style="padding:.5rem 0">
+            <div class="steps-scroll" id="stepsContainer"></div>
+        </div>
+    </div>
+
+    <!-- Panel D: Step Detail -->
+    <div class="panel" id="detail-panel">
+        <div class="panel-header">
+            <div class="ph-icon" id="detail-icon-wrap"><i data-lucide="info"></i></div>
+            <span class="panel-title" id="detail-title-head">Loading…</span>
+        </div>
+        <div class="panel-body">
+            <div class="detail-inner">
+                <div class="d-phase" id="d-phase">Phase</div>
+                <div class="d-body" id="d-body">Loading…</div>
+                <div class="d-badges" id="d-badges"></div>
+                <div class="d-nav">
+                    <button class="btn-prev" id="prevBtn" onclick="prevStep()" disabled>← Prev</button>
+                    <button class="btn-next" id="nextBtn" onclick="nextStep()">Next →</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+lucide.createIcons();
+
+/* ── STEPS ── */
+const steps = [
+  {
+    label: "Create Session", phase: "Setup", icon: "plus-circle",
+    title: "Teacher Creates a Session",
+    body: "The teacher logs into the WebGazer Dashboard, sets subject, duration, and grade level. The server generates a unique Session ID and a shareable Google Meet link, persisted in SQLite.",
+    badges: [{ text:"Dashboard UI", cls:"badge-blue" }, { text:"SQLite write", cls:"badge-purple" }, { text:"Session ID minted", cls:"badge-green" }],
+    activeNodes: ["teacher","server"], activeLink: "teacher-server",
+    chartTitle: "Component Activity",
+    chart: { type:"radial", labels:["Teacher","Server","Extension","AI"], values:[90,30,0,0], colors:["#3b82f6","#8b5cf6","#cbd5e1","#cbd5e1"] }
+  },
+  {
+    label: "Share Meet Link", phase: "Setup", icon: "link",
+    title: "Meeting Link Shared",
+    body: "The teacher copies the unique Google Meet URL and shares it with students via email or LMS. The server creates a Socket.io room and sets session status to 'waiting'.",
+    badges: [{ text:"Google Meet", cls:"badge-blue" }, { text:"Socket.io room", cls:"badge-purple" }, { text:"Awaiting students", cls:"badge-orange" }],
+    activeNodes: ["teacher","server"], activeLink: "teacher-server",
+    chartTitle: "Component Activity",
+    chart: { type:"radial", labels:["Teacher","Server","Extension","AI"], values:[80,55,10,0], colors:["#3b82f6","#8b5cf6","#f59e0b","#cbd5e1"] }
+  },
+  {
+    label: "Student Joins", phase: "Live Class", icon: "user-check",
+    title: "Extension Connects",
+    body: "Student opens the Meet link in Chrome. The WebGazer Extension auto-detects the session, sends a Socket.io handshake, and fires a 'presence' event. The teacher sees the student appear live on their dashboard.",
+    badges: [{ text:"Extension activated", cls:"badge-green" }, { text:"Socket handshake", cls:"badge-blue" }, { text:"Presence event fired", cls:"badge-purple" }],
+    activeNodes: ["extension","server","dashboard"], activeLink: "ext-server",
+    chartTitle: "Attention at Join (28 students)",
+    chart: { type:"doughnut", labels:["High (90-100%)", "Good (70-90%)", "Low (<70%)"], values:[18,8,2], colors:["#22c55e","#3b82f6","#f59e0b"] }
+  },
+  {
+    label: "Live Tracking", phase: "Live Class", icon: "activity",
+    title: "Real-Time Tracking Active",
+    body: "The extension streams engagement signals every few seconds over Socket.io. The dashboard heatmap updates live — green for focused, amber for distracted, red for offline. Events are logged continuously to SQLite.",
+    badges: [{ text:"Focused: 24", cls:"badge-green" }, { text:"Distracted: 3", cls:"badge-orange" }, { text:"~12 events/sec", cls:"badge-blue" }],
+    activeNodes: ["extension","server","dashboard"], activeLink: "ext-server",
+    chartTitle: "Attention Score — 30min Timeline",
+    chart: { type:"line", labels:["5m","10m","15m","20m","25m","30m"], values:[92,88,84,75,80,85], colors:["#3b82f6"] }
+  },
+  {
+    label: "Distraction Alert", phase: "Live Class", icon: "alert-triangle",
+    title: "Distraction Event Detected",
+    body: "Priya Kumar's score drops to 28%. WebGazer flags her as distracted and sends the teacher a nudge notification. The extension starts buffering missed meeting transcript segments for later recovery.",
+    badges: [{ text:"Alert: Priya Kumar", cls:"badge-red" }, { text:"Nudge sent", cls:"badge-orange" }, { text:"Transcript buffering", cls:"badge-purple" }],
+    activeNodes: ["extension","server","dashboard"], activeLink: "server-dashboard",
+    chartTitle: "Attention — Distraction Window",
+    chart: { type:"line", labels:["18m","20m","21m","22m","23m","25m"], values:[82,70,45,28,30,35], colors:["#ef4444"] }
+  },
+  {
+    label: "Session Ends", phase: "Post-Class", icon: "log-out",
+    title: "Teacher Closes Session",
+    body: "The teacher clicks 'End Session'. The server gracefully disconnects all student sockets, finalises the event log, and persists the complete session state — attendance, heatmaps, and transcript — to SQLite.",
+    badges: [{ text:"Session closed", cls:"badge-blue" }, { text:"Sockets disconnected", cls:"badge-orange" }, { text:"SQLite finalised", cls:"badge-purple" }],
+    activeNodes: ["server"], activeLink: null,
+    chartTitle: "Final Class Breakdown (28 students)",
+    chart: { type:"doughnut", labels:["Focused >80%","Distracted","Recovered","Absent"], values:[18,6,3,1], colors:["#22c55e","#f59e0b","#3b82f6","#ef4444"] }
+  },
+  {
+    label: "AI Analysis", phase: "Post-Class", icon: "cpu",
+    title: "Ollama AI Processing",
+    body: "The server sends session transcripts and event data to the local Ollama (Llama 3.2) instance. The model identifies 3 knowledge-gap intervals, runs entirely on device — no student data ever leaves the server.",
+    badges: [{ text:"Ollama / Llama 3.2", cls:"badge-purple" }, { text:"On-device only", cls:"badge-green" }, { text:"3 gaps found", cls:"badge-blue" }],
+    activeNodes: ["server","ai"], activeLink: "server-ai",
+    chartTitle: "AI Pipeline Progress",
+    chart: { type:"pipeline", labels:["Transcript","Gap Detection","Summaries","Reports"], values:[100,80,50,0], colors:["#8b5cf6","#7c3aed","#6d28d9","#e2e8f0"] }
+  },
+  {
+    label: "AI Report Ready", phase: "Post-Class", icon: "file-check",
+    title: "Pedagogical Report Delivered",
+    body: "Ollama generates a Markdown report with actionable teaching insights, plus personalised 'Recovery Summaries' for each distracted student. Teachers access full session timelines and per-student breakdowns on the dashboard.",
+    badges: [{ text:"Markdown report", cls:"badge-blue" }, { text:"3 summaries sent", cls:"badge-green" }, { text:"Teacher insights ready", cls:"badge-purple" }],
+    activeNodes: ["ai","dashboard","teacher"], activeLink: "ai-server",
+    chartTitle: "AI Pipeline — Complete",
+    chart: { type:"pipeline", labels:["Transcript","Gap Detection","Summaries","Reports"], values:[100,100,100,100], colors:["#22c55e","#22c55e","#22c55e","#22c55e"] }
+  }
+];
+
+/* ── D3 ── */
+const svgEl = d3.select("#d3-canvas");
+const W = 560, H = 240;
+svgEl.attr("viewBox", `0 0 ${W} ${H}`).attr("width","100%").attr("height","100%");
+const defs = svgEl.append("defs");
+["arrow-idle","arrow-active"].forEach((id,i) => {
+  defs.append("marker").attr("id",id).attr("viewBox","0 -5 10 10").attr("refX",40).attr("refY",0)
+    .attr("markerWidth",5).attr("markerHeight",5).attr("orient","auto")
+    .append("path").attr("d","M0,-5L10,0L0,5").attr("fill", i ? "#2563eb" : "#cbd5e1");
+});
+
+const nodeMap = {
+  teacher:   { label:"Teacher",    sub:"Dashboard",     x:75,  y:120 },
+  server:    { label:"Server",     sub:"Node.js/SQLite", x:280, y:120 },
+  extension: { label:"Extension",  sub:"Chrome MV3",    x:75,  y:210 },
+  dashboard: { label:"Dashboard",  sub:"React/Mantine",  x:480, y:50  },
+  ai:        { label:"Ollama AI",  sub:"Llama 3.2",     x:480, y:210 },
+};
+const linkDefs = [
+  { id:"teacher-server",   s:"teacher",   t:"server",    label:"create / view" },
+  { id:"ext-server",       s:"extension", t:"server",    label:"events" },
+  { id:"server-dashboard", s:"server",    t:"dashboard", label:"sync" },
+  { id:"server-ai",        s:"server",    t:"ai",        label:"analyze" },
+  { id:"ai-server",        s:"ai",        t:"server",    label:"insights", offsetY:-28 },
+];
+
+const lg = svgEl.append("g");
+const ng = svgEl.append("g");
+
+linkDefs.forEach(l => {
+  const s = nodeMap[l.s], t = nodeMap[l.t];
+  const mx = (s.x+t.x)/2, my = (s.y+t.y)/2 + (l.offsetY||0);
+  lg.append("path").attr("class","d3-link").attr("id",`lnk-${l.id}`)
+    .attr("d",`M${s.x},${s.y} Q${mx},${my} ${t.x},${t.y}`)
+    .attr("stroke","#e2e8f0").attr("marker-end","url(#arrow-idle)");
+  lg.append("text").attr("id",`llb-${l.id}`).attr("x",mx).attr("y",my-7)
+    .attr("text-anchor","middle").attr("font-size",9).attr("fill","#94a3b8").text(l.label);
+});
+
+Object.entries(nodeMap).forEach(([id, n]) => {
+  const g = ng.append("g").attr("class","d3-node").attr("id",`nd-${id}`)
+    .attr("transform",`translate(${n.x},${n.y})`);
+  g.append("circle").attr("class","ag").attr("r",30)
+    .attr("stroke","#2563eb").attr("stroke-width",3).style("display","none");
+  g.append("circle").attr("r",28).attr("fill","#fff").attr("stroke","#e2e8f0").attr("stroke-width",2);
+  g.append("text").attr("text-anchor","middle").attr("dy",-3)
+    .attr("font-size",11).attr("font-weight",700).attr("fill","#475569").text(n.label);
+  g.append("text").attr("text-anchor","middle").attr("dy",11)
+    .attr("font-size",9).attr("fill","#94a3b8").text(n.sub);
+});
+
+/* ── CHART ── */
+let chart;
+const ctx = document.getElementById("mainChart").getContext("2d");
+
+function buildChart(s) {
+  if (chart) chart.destroy();
+  const d = s.chart;
+  if (d.type === "line") {
+    chart = new Chart(ctx, { type:"line", data:{ labels:d.labels, datasets:[{
+      data:d.values, borderColor:d.colors[0], backgroundColor:d.colors[0]+"22",
+      fill:true, tension:.45, pointRadius:4, pointHoverRadius:6
+    }]}, options:{ responsive:true, maintainAspectRatio:false,
+      scales:{ y:{ min:0, max:100, ticks:{ font:{size:10} } }, x:{ ticks:{ font:{size:10} } } },
+      animation:{ duration:600 }, plugins:{ legend:{ display:false } }
+    }});
+  } else if (d.type === "doughnut") {
+    chart = new Chart(ctx, { type:"doughnut", data:{ labels:d.labels, datasets:[{
+      data:d.values, backgroundColor:d.colors, borderWidth:2, borderRadius:4
+    }]}, options:{ responsive:true, maintainAspectRatio:false, cutout:"60%",
+      plugins:{ legend:{ position:"right", labels:{ font:{size:10}, boxWidth:10, padding:8 } } },
+      animation:{ duration:600 }
+    }});
+  } else if (d.type === "pipeline") {
+    // Horizontal progress bar chart (custom radialLinear-style)
+    chart = new Chart(ctx, { type:"bar", data:{ labels:d.labels, datasets:[{
+      data:d.values, backgroundColor:d.colors, borderRadius:6, barPercentage:.6
+    }]}, options:{ responsive:true, maintainAspectRatio:false, indexAxis:"y",
+      scales:{ x:{ min:0, max:100, ticks:{ font:{size:10} } }, y:{ ticks:{ font:{size:10} } } },
+      animation:{ duration:600 }, plugins:{ legend:{ display:false } }
+    }});
+  } else if (d.type === "radial") {
+    chart = new Chart(ctx, { type:"polarArea", data:{ labels:d.labels, datasets:[{
+      data:d.values, backgroundColor:d.colors.map(c=>c+"99"), borderColor:d.colors, borderWidth:2
+    }]}, options:{ responsive:true, maintainAspectRatio:false,
+      scales:{ r:{ beginAtZero:true, max:100, ticks:{ font:{size:9}, count:3 } } },
+      animation:{ duration:600 }, plugins:{ legend:{ position:"right", labels:{ font:{size:10}, boxWidth:10, padding:6 } } }
+    }});
+  }
+}
+
+/* ── STEP BUILD ── */
+let current = 0;
+
+function buildUI() {
+  // Step track (top bar)
+  const track = document.getElementById("stepTrack");
+  track.innerHTML = "";
+  steps.forEach((s,i) => {
+    const ts = document.createElement("div");
+    ts.className = "track-step"; ts.id = `ts-${i}`;
+    ts.onclick = () => goTo(i);
+    ts.innerHTML = `<div class="track-dot">${i+1}</div><div class="track-label">${s.label}</div>`;
+    track.appendChild(ts);
+  });
+
+  // Step rows (panel C)
+  const container = document.getElementById("stepsContainer");
+  container.innerHTML = "";
+  steps.forEach((s,i) => {
+    const row = document.createElement("div");
+    row.className = "step-row"; row.id = `sr-${i}`;
+    row.onclick = () => goTo(i);
+    row.innerHTML = `
+      <div class="sr-dot">${i+1}</div>
+      <span class="sr-label">${s.label}</span>
+      <span class="sr-phase">${s.phase}</span>`;
+    container.appendChild(row);
+  });
+}
+
+function applyStep(idx) {
+  const s = steps[idx];
+  document.getElementById("step-counter").textContent = `${idx+1} / ${steps.length}`;
+
+  // Progress track
+  document.querySelectorAll(".track-step").forEach((el,i) => {
+    el.classList.toggle("active", i === idx);
+    el.classList.toggle("done", i < idx);
+  });
+
+  // Step rows
+  document.querySelectorAll(".step-row").forEach((el,i) => {
+    el.classList.toggle("active", i === idx);
+    el.classList.toggle("done", i < idx);
+  });
+  // Scroll active into view
+  const activeRow = document.getElementById(`sr-${idx}`);
+  if (activeRow) activeRow.scrollIntoView({ block:"nearest", behavior:"smooth" });
+
+  // Detail panel
+  document.getElementById("d-phase").textContent = `Phase: ${s.phase}`;
+  document.getElementById("detail-title-head").textContent = s.title;
+  document.getElementById("d-body").textContent = s.body;
+  document.getElementById("detail-icon-wrap").innerHTML = `<i data-lucide="${s.icon}"></i>`;
+  document.getElementById("d-badges").innerHTML = s.badges.map(b=>`<span class="badge ${b.cls}">${b.text}</span>`).join("");
+  lucide.createIcons();
+
+  document.getElementById("prevBtn").disabled = idx === 0;
+  document.getElementById("nextBtn").textContent = idx === steps.length-1 ? "Restart ↻" : "Next →";
+
+  // Chart
+  document.getElementById("chart-panel-title").textContent = s.chartTitle;
+  buildChart(s);
+
+  // Link label
+  document.getElementById("active-link-label").textContent = s.activeLink
+    ? linkDefs.find(l=>l.id===s.activeLink)?.label || "Active"
+    : "Idle";
+
+  // D3
+  Object.keys(nodeMap).forEach(id => {
+    const isActive = s.activeNodes.includes(id);
+    const g = d3.select(`#nd-${id}`);
+    g.select("circle:nth-child(2)")
+      .transition().duration(400)
+      .attr("fill", isActive ? "#dbeafe" : "#ffffff")
+      .attr("stroke", isActive ? "#2563eb" : "#e2e8f0")
+      .attr("stroke-width", isActive ? 3.5 : 2);
+    g.select(".ag").style("display", isActive ? null : "none");
+    g.selectAll("text").attr("fill", isActive ? "#1d4ed8" : "#475569");
+  });
+
+  linkDefs.forEach(l => {
+    const on = l.id === s.activeLink;
+    d3.select(`#lnk-${l.id}`)
+      .transition().duration(400)
+      .attr("stroke", on ? "#2563eb" : "#e2e8f0")
+      .attr("stroke-width", on ? 3.5 : 2)
+      .attr("marker-end", on ? "url(#arrow-active)" : "url(#arrow-idle)");
+    d3.select(`#llb-${l.id}`)
+      .attr("fill", on ? "#2563eb" : "#94a3b8")
+      .attr("font-weight", on ? 700 : 400);
+  });
+}
+
+function goTo(i) { current = i; applyStep(i); }
+function nextStep() {
+  current = current < steps.length-1 ? current+1 : 0;
+  applyStep(current);
+}
+function prevStep() { if (current > 0) { current--; applyStep(current); } }
+
+buildUI();
+applyStep(0);
+</script>
+</body>
+</html>

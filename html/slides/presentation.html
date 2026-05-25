@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGazer | Presentation</title>
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --muted: #64748b;
+            --primary: #2563eb;
+            --secondary: #4f46e5;
+            --accent-gradient: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%);
+        }
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', system-ui, sans-serif;
+            margin: 0;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        .slide {
+            max-width: 900px;
+            padding: 4rem;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.8s ease-out;
+        }
+        h1 {
+            font-size: 4rem;
+            font-weight: 800;
+            letter-spacing: -0.05em;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1.5rem;
+        }
+        h2 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 2rem;
+        }
+        p {
+            font-size: 1.5rem;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        .stat-card {
+            padding: 1.5rem;
+            background: #f1f5f9;
+            border-radius: 1rem;
+        }
+        .stat-value {
+            display: block;
+            font-size: 2rem;
+            font-weight: 800;
+            color: var(--primary);
+        }
+        .stat-label {
+            font-size: 0.875rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--muted);
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="slide">
+        <h1>WebGazer</h1>
+        <h2>The Future of Pedagogical AI</h2>
+        <p>A comprehensive platform bringing real-time visibility and generative AI assistance to the modern digital classroom.</p>
+        
+        <div class="stats">
+            <div class="stat-card">
+                <span class="stat-value">98%</span>
+                <span class="stat-label">Accuracy</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">< 100ms</span>
+                <span class="stat-label">Latency</span>
+            </div>
+            <div class="stat-card">
+                <span class="stat-value">GPT-4o</span>
+                <span class="stat-label">AI Engine</span>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,175 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="extension-theme.css">
+    <style>
+      body { width: 320px; padding: 0; }
+
+      .popup-container { padding: 20px; display: flex; flex-direction: column; gap: 16px; }
+
+      /* ─ Header ─ */
+      .popup-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .popup-title {
+        font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.3px;
+      }
+
+      /* ─ Status badge (inline in header) ─ */
+      .popup-status { transition: all 0.25s; }
+
+      /* ─ Cards ─ */
+      .popup-card { display: flex; flex-direction: column; gap: 12px; }
+      .popup-card-header {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--wg-text-muted);
+      }
+      .input-group { display: flex; flex-direction: column; gap: 5px; }
+
+      /* ─ Transcript card ─ */
+      .transcript-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .transcript-hint {
+        font-size: 11px;
+        color: var(--wg-text-muted);
+        margin: 0;
+        line-height: 1.5;
+      }
+      .transcript-actions { display: flex; gap: 8px; }
+      .transcript-actions .wg-btn { flex: 1; }
+      .transcript-actions .wg-btn:last-child { flex: 0 0 auto; padding: 9px 13px; }
+
+      /* ─ Footer ─ */
+      .popup-footer {
+        font-size: 11px;
+        color: var(--wg-text-muted);
+        text-align: center;
+        line-height: 1.5;
+      }
+
+      /* ─ Update banner ─ */
+      .update-banner {
+        display: none;
+        background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+        color: #fff;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 12px;
+        line-height: 1.4;
+      }
+      .update-banner.visible { display: block; }
+      .update-banner strong { font-size: 13px; }
+      .update-banner .update-versions {
+        opacity: 0.85;
+        margin: 4px 0 8px;
+        font-size: 11px;
+      }
+      .update-banner .update-actions { display: flex; gap: 8px; }
+      .update-banner .update-actions button {
+        flex: 1;
+        padding: 7px 0;
+        border: none;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .update-btn-download {
+        background: #fff;
+        color: #c0392b;
+      }
+      .update-btn-dismiss {
+        background: rgba(255,255,255,0.2);
+        color: #fff;
+      }
+
+      /* ─ Version footer ─ */
+      .version-tag {
+        font-size: 10px;
+        color: var(--wg-text-muted);
+        opacity: 0.6;
+      }
+
+      /* ─ Sessions link ─ */
+      .sessions-btn {
+        width: 100%;
+        text-align: center;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="popup-container">
+      <!-- Header -->
+      <div class="popup-header">
+        <span class="popup-title">WebGazer</span>
+        <div id="status" class="wg-badge wg-badge-danger popup-status">
+          <span class="wg-dot wg-dot-danger"></span> Disconnected
+        </div>
+      </div>
+
+      <!-- Update Banner (hidden by default) -->
+      <div id="update-banner" class="update-banner">
+        <strong>⬆ Update Available</strong>
+        <div class="update-versions" id="update-versions"></div>
+        <div class="update-actions">
+          <button class="update-btn-download" id="update-download-btn">Download</button>
+          <button class="update-btn-dismiss" id="update-dismiss-btn">Later</button>
+        </div>
+      </div>
+
+      <!-- Identity Card -->
+      <div class="wg-card popup-card">
+        <div class="popup-card-header">Identity</div>
+        <div class="input-group">
+          <label class="wg-label">Server URL</label>
+          <input type="text" id="server-url" class="wg-input" placeholder="http://localhost:3000" />
+        </div>
+        <div class="input-group">
+          <label class="wg-label">Your Name</label>
+          <input type="text" id="username" class="wg-input" placeholder="Enter your name" />
+        </div>
+        <div class="input-group">
+          <label class="wg-label">Email</label>
+          <input type="email" id="email" class="wg-input" placeholder="student@school.edu" />
+        </div>
+        <button id="save-btn" class="wg-btn wg-btn-primary" style="width:100%;">Save Identity</button>
+      </div>
+
+      <!-- Sessions Button -->
+      <button id="my-sessions-btn" class="wg-btn wg-btn-ghost sessions-btn" style="display:none;"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align:-2px;margin-right:4px;"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>My Sessions</button>
+
+      <!-- Transcript Card -->
+      <div class="wg-card popup-card">
+        <div class="transcript-header">
+          <span class="popup-card-header">Transcript</span>
+          <span id="transcript-count" class="wg-badge wg-badge-primary">0 lines</span>
+        </div>
+        <p class="transcript-hint">Captions are captured automatically when Google Meet's live captions are on.</p>
+        <div class="transcript-actions">
+          <button id="download-transcript-btn" class="wg-btn wg-btn-success">Download .txt</button>
+          <button id="reset-transcript-btn" class="wg-btn wg-btn-ghost" title="Clear transcript buffer">&times;</button>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <p class="popup-footer">
+        Identity persists across sessions. Start tracking in your <b>Google Meet</b> tab.
+        <br><span class="version-tag" id="version-tag"></span>
+      </p>
+    </div>
+    <script src="popup.js"></script>
+  </body>
+</html>

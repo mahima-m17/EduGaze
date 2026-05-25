@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>WebGazer – Calibration</title>
+    <link rel="stylesheet" href="extension-theme.css">
+    <style>
+        body {
+            overflow: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .cal-title {
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .cal-subtitle {
+            font-size: 14px;
+            color: var(--wg-text-muted);
+            text-align: center;
+            pointer-events: none;
+        }
+
+        .cal-progress {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            background: rgba(59, 130, 246, 0.12);
+            color: var(--wg-primary);
+            margin-top: 8px;
+            pointer-events: none;
+            transition: all 0.3s;
+        }
+
+        .cal-progress.complete {
+            background: rgba(16, 185, 129, 0.12);
+            color: var(--wg-success);
+        }
+
+        /* ─ Calibration Dots ─ */
+        .point {
+            width: 28px;
+            height: 28px;
+            border: 3px solid var(--wg-primary);
+            border-radius: 50%;
+            position: absolute;
+            cursor: pointer;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+        }
+
+        .point::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 8px;
+            height: 8px;
+            background: var(--wg-primary);
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .point:hover {
+            transform: translate(-50%, -50%) scale(1.2);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+
+        .point.calibrated {
+            border-color: var(--wg-success);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+            transform: translate(-50%, -50%) scale(0.85);
+            pointer-events: none;
+        }
+
+        .point.calibrated::after {
+            background: var(--wg-success);
+            width: 12px;
+            height: 12px;
+        }
+
+        /* ─ Success State ─ */
+        .cal-success {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            animation: wg-fade-in-up 0.4s ease-out forwards;
+        }
+        .cal-success.visible { display: flex; }
+
+        .cal-success-icon {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: var(--wg-success);
+        }
+        .cal-success-title {
+            font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--wg-success);
+        }
+        .cal-success-hint {
+            font-size: 13px;
+            color: var(--wg-text-muted);
+        }
+
+        @keyframes wg-fade-in-up {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+    <script src="webgazer.js"></script>
+    <script src="calibration.js"></script>
+</head>
+
+<body>
+    <div id="cal-instructions">
+        <div class="cal-title">Calibrate Your Gaze</div>
+        <div class="cal-subtitle">Click each target while looking at its center</div>
+        <div class="cal-progress"><span id="progress">0</span> of 9</div>
+    </div>
+
+    <div id="cal-success" class="cal-success">
+        <div class="cal-success-icon">✓</div>
+        <div class="cal-success-title">Calibration Complete</div>
+        <div class="cal-success-hint">You can close this tab</div>
+    </div>
+
+    <!-- Top Row -->
+    <div class="point" style="top: 20px; left: 20px"></div>
+    <div class="point" style="top: 20px; left: 50%"></div>
+    <div class="point" style="top: 20px; right: 20px"></div>
+
+    <!-- Middle Row -->
+    <div class="point" style="top: 50%; left: 20px"></div>
+    <div class="point" style="top: 50%; left: 50%"></div>
+    <div class="point" style="top: 50%; right: 20px"></div>
+
+    <!-- Bottom Row -->
+    <div class="point" style="bottom: 20px; left: 20px"></div>
+    <div class="point" style="bottom: 20px; left: 50%"></div>
+    <div class="point" style="bottom: 20px; right: 20px"></div>
+
+</body>
+
+</html>

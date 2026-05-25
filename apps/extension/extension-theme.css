@@ -1,0 +1,224 @@
+/* ─── WebGazer Extension – Shared Design Tokens ─── */
+/* Ported from dashboard2 index.css for visual parity  */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700&display=swap');
+
+/* Light mode (default) */
+:root {
+  --wg-bg: #f8fafc;
+  --wg-bg-card: #ffffff;
+  --wg-bg-input: #f1f5f9;
+  --wg-border: rgba(0, 0, 0, 0.12);
+  --wg-border-subtle: rgba(0, 0, 0, 0.06);
+  --wg-text: #0f172a;
+  --wg-text-muted: #64748b;
+  --wg-overlay: rgba(255, 255, 255, 0.8);
+  --wg-hover: rgba(0, 0, 0, 0.04);
+  --wg-success: #10b981;
+  --wg-danger: #ef4444;
+  --wg-warning: #f59e0b;
+  --wg-primary: #3b82f6;
+  --wg-primary-hover: #2563eb;
+  --wg-shadow: 0 4px 24px rgba(0, 0, 0, 0.06);
+  --wg-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Dark mode */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --wg-bg: #0f172a;
+    --wg-bg-card: #1e293b;
+    --wg-bg-input: rgba(0, 0, 0, 0.25);
+    --wg-border: rgba(255, 255, 255, 0.12);
+    --wg-border-subtle: rgba(255, 255, 255, 0.06);
+    --wg-text: #f1f5f9;
+    --wg-text-muted: #94a3b8;
+    --wg-overlay: rgba(15, 23, 42, 0.8);
+    --wg-hover: rgba(255, 255, 255, 0.04);
+    --wg-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    --wg-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* ─── Base Reset ─── */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background: var(--wg-bg);
+  color: var(--wg-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Utility Classes ─── */
+
+.wg-card {
+  background: var(--wg-bg-card);
+  border: 1px solid var(--wg-border);
+  border-radius: 12px;
+  padding: 16px;
+}
+
+.wg-input {
+  width: 100%;
+  background: var(--wg-bg-input);
+  border: 1px solid var(--wg-border);
+  border-radius: 8px;
+  padding: 9px 12px;
+  color: var(--wg-text);
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.wg-input:focus {
+  border-color: var(--wg-primary);
+}
+.wg-input::placeholder {
+  color: var(--wg-text-muted);
+  opacity: 0.6;
+}
+
+.wg-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: none;
+  border-radius: 8px;
+  padding: 9px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: all 0.2s;
+  line-height: 1;
+}
+
+.wg-btn-primary {
+  background: var(--wg-primary);
+  color: #fff;
+}
+.wg-btn-primary:hover {
+  background: var(--wg-primary-hover);
+}
+
+.wg-btn-danger {
+  background: var(--wg-danger);
+  color: #fff;
+}
+.wg-btn-danger:hover {
+  background: #dc2626;
+}
+
+.wg-btn-ghost {
+  background: var(--wg-hover);
+  color: var(--wg-text-muted);
+  border: 1px solid var(--wg-border);
+}
+.wg-btn-ghost:hover {
+  background: var(--wg-bg-input);
+  color: var(--wg-text);
+}
+
+.wg-btn-success {
+  background: var(--wg-success);
+  color: #fff;
+}
+.wg-btn-success:hover {
+  background: #059669;
+}
+
+.wg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.wg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.wg-badge-success {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--wg-success);
+}
+.wg-badge-danger {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--wg-danger);
+}
+.wg-badge-primary {
+  background: rgba(59, 130, 246, 0.12);
+  color: var(--wg-primary);
+}
+.wg-badge-muted {
+  background: var(--wg-hover);
+  color: var(--wg-text-muted);
+  border: 1px solid var(--wg-border-subtle);
+}
+
+.wg-label {
+  display: block;
+  font-size: 11px;
+  color: var(--wg-text-muted);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+}
+
+.wg-title {
+  font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+  font-weight: 700;
+}
+
+/* ─── Status Dot ─── */
+.wg-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.wg-dot-success { background: var(--wg-success); }
+.wg-dot-danger  { background: var(--wg-danger); }
+.wg-dot-muted   { background: var(--wg-text-muted); }
+
+.wg-dot-pulse {
+  position: relative;
+}
+.wg-dot-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: inherit;
+  z-index: -1;
+  animation: wg-pulse 2s ease-out infinite;
+}
+
+@keyframes wg-pulse {
+  0%   { transform: scale(1); opacity: 0.5; }
+  100% { transform: scale(2.8); opacity: 0; }
+}
+
+@keyframes wg-fade-in-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.wg-fade-in {
+  animation: wg-fade-in-up 0.3s ease-out forwards;
+}
+
+/* ─── Scrollbar ─── */
+.wg-scroll::-webkit-scrollbar { width: 4px; }
+.wg-scroll::-webkit-scrollbar-track { background: transparent; }
+.wg-scroll::-webkit-scrollbar-thumb { background: var(--wg-border); border-radius: 4px; }
+.wg-scroll::-webkit-scrollbar-thumb:hover { background: var(--wg-text-muted); }

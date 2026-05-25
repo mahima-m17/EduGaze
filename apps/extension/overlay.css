@@ -1,0 +1,530 @@
+/* ─── WebGazer Extension Overlay ─── */
+/* Uses --wg-* tokens (injected page doesn't have extension-theme.css, so we define them inline) */
+
+/* Token injection for Meet pages */
+#wg-overlay, #wg-calibration-backdrop, .wg-calibration-dot {
+    --wg-bg: #f8fafc;
+    --wg-bg-card: #ffffff;
+    --wg-bg-input: #f1f5f9;
+    --wg-border: rgba(0, 0, 0, 0.12);
+    --wg-border-subtle: rgba(0, 0, 0, 0.06);
+    --wg-text: #0f172a;
+    --wg-text-muted: #64748b;
+    --wg-hover: rgba(0, 0, 0, 0.04);
+    --wg-primary: #3b82f6;
+    --wg-success: #10b981;
+    --wg-danger: #ef4444;
+    --wg-warning: #f59e0b;
+    --wg-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+}
+
+@media (prefers-color-scheme: dark) {
+    #wg-overlay, #wg-calibration-backdrop, .wg-calibration-dot {
+        --wg-bg: #0f172a;
+        --wg-bg-card: #1e293b;
+        --wg-bg-input: rgba(0, 0, 0, 0.25);
+        --wg-border: rgba(255, 255, 255, 0.12);
+        --wg-border-subtle: rgba(255, 255, 255, 0.06);
+        --wg-text: #f1f5f9;
+        --wg-text-muted: #94a3b8;
+        --wg-hover: rgba(255, 255, 255, 0.04);
+        --wg-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
+    }
+}
+
+/* ─── Overlay Container ─── */
+#wg-overlay {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 2147483647;
+    background: var(--wg-bg-card);
+    border: 1px solid var(--wg-border);
+    border-radius: 14px;
+    color: var(--wg-text);
+    padding: 14px 16px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    box-shadow: var(--wg-shadow);
+    min-width: 190px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    user-select: none;
+}
+
+/* ─── Minimized: compact pill ─── */
+#wg-overlay.wg-minimized {
+    min-width: auto;
+    width: auto;
+    padding: 8px 14px;
+    border-radius: 24px;
+    gap: 0;
+    cursor: pointer;
+}
+
+#wg-overlay.wg-minimized #wg-controls,
+#wg-overlay.wg-minimized #wg-conn-info,
+#wg-overlay.wg-minimized #wg-recovery-container,
+#wg-overlay.wg-minimized #wg-resources,
+#wg-overlay.wg-minimized #wg-toast-container,
+#wg-overlay.wg-minimized #wg-name-prompt {
+    display: none !important;
+}
+
+#wg-overlay.wg-minimized #wg-drag-handle {
+    display: none;
+}
+
+#wg-overlay.wg-minimized #wg-btn-close {
+    display: none;
+}
+
+/* ─── Hidden: tiny circle (legacy, keep for close button toggle) ─── */
+#wg-overlay.wg-hidden {
+    min-width: 40px;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--wg-primary);
+    border-color: transparent;
+}
+
+#wg-overlay.wg-hidden #wg-status-container,
+#wg-overlay.wg-hidden #wg-controls,
+#wg-overlay.wg-hidden #wg-conn-info,
+#wg-overlay.wg-hidden #wg-drag-handle,
+#wg-overlay.wg-hidden #wg-recovery-container,
+#wg-overlay.wg-hidden #wg-resources,
+#wg-overlay.wg-hidden #wg-toast-container {
+    display: none !important;
+}
+
+#wg-overlay.wg-hidden #wg-btn-close {
+    width: 100%;
+    height: 100%;
+    font-size: 18px;
+    color: #fff;
+}
+
+/* ─── Drag Handle ─── */
+#wg-drag-handle {
+    width: 100%;
+    height: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: move;
+    gap: 2px;
+    opacity: 0.35;
+    transition: opacity 0.2s;
+}
+
+#wg-drag-handle:hover {
+    opacity: 0.7;
+}
+
+#wg-drag-handle .wg-grip-line {
+    width: 24px;
+    height: 2px;
+    border-radius: 1px;
+    background: var(--wg-text-muted);
+}
+
+/* ─── Header Row ─── */
+#wg-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* ─── Status Indicator ─── */
+#wg-status-indicator {
+    display: block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    position: relative;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.status-focused {
+    background: var(--wg-success);
+    box-shadow: 0 0 8px var(--wg-success);
+}
+
+.status-distracted {
+    background: var(--wg-danger);
+    box-shadow: 0 0 8px var(--wg-danger);
+}
+
+.status-noface {
+    background: var(--wg-text-muted);
+    box-shadow: none;
+    border: 1.5px solid var(--wg-border);
+}
+
+@keyframes status-pulse {
+    0%   { transform: scale(1); opacity: 0.5; }
+    100% { transform: scale(2.5); opacity: 0; }
+}
+
+.status-focused::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: var(--wg-success);
+    z-index: -1;
+    animation: status-pulse 2s infinite;
+}
+
+#wg-status-text {
+    font-weight: 600;
+    font-size: 13px;
+    letter-spacing: 0.01em;
+    color: var(--wg-text);
+}
+
+/* ─── Controls ─── */
+#wg-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+#wg-btn-calibrate {
+    background: var(--wg-primary);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+#wg-btn-calibrate:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+}
+
+#wg-btn-calibrate:active {
+    transform: translateY(0);
+}
+
+#wg-btn-gazedot {
+    background: var(--wg-hover);
+    color: var(--wg-text-muted);
+    border: 1px solid var(--wg-border);
+    padding: 6px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 11px;
+    font-weight: 500;
+    font-family: inherit;
+    transition: all 0.2s;
+    text-align: center;
+}
+
+#wg-btn-gazedot:hover {
+    background: var(--wg-bg-input);
+    color: var(--wg-text);
+}
+
+/* ─── Connection Info ─── */
+#wg-conn-info {
+    font-size: 10px;
+    color: var(--wg-text-muted);
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding-top: 6px;
+    border-top: 1px solid var(--wg-border-subtle);
+}
+
+#wg-conn-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+/* ─── Name Prompt ─── */
+#wg-name-prompt {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+#wg-name-prompt .wg-prompt-label {
+    font-size: 11px;
+    color: var(--wg-text-muted);
+    font-weight: 500;
+}
+
+#wg-name-prompt input {
+    background: var(--wg-bg-input);
+    border: 1px solid var(--wg-border);
+    color: var(--wg-text);
+    padding: 7px 10px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+}
+
+#wg-name-prompt input:focus {
+    border-color: var(--wg-primary);
+}
+
+#wg-name-prompt button {
+    background: var(--wg-primary);
+    color: #fff;
+    border: none;
+    padding: 7px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+#wg-name-prompt button:hover {
+    background: #2563eb;
+}
+
+/* ─── Recovery Container ─── */
+#wg-recovery-container {
+    padding: 10px;
+    border-radius: 8px;
+    background: var(--wg-hover);
+    border-left: 3px solid var(--wg-primary);
+    transition: all 0.3s ease;
+    max-height: 200px;
+    overflow-y: auto;
+}
+
+.wg-recovery-hidden {
+    display: none !important;
+    max-height: 0;
+}
+
+#wg-recovery-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+#wg-recovery-text {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.5;
+    color: var(--wg-text);
+}
+
+#wg-recovery-dismiss {
+    background: none;
+    border: none;
+    color: var(--wg-text-muted);
+    font-size: 12px;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: inherit;
+}
+#wg-recovery-dismiss:hover {
+    background: var(--wg-hover);
+    color: var(--wg-text);
+}
+
+/* ─── Resources ─── */
+#wg-resources {
+    border-top: 1px solid var(--wg-border-subtle);
+    padding-top: 8px;
+    font-size: 11px;
+}
+
+#wg-resources .wg-resources-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+#wg-resources .wg-resources-label {
+    color: var(--wg-text-muted);
+    font-weight: 600;
+}
+
+#wg-resources a.wg-hub-link {
+    color: var(--wg-primary);
+    text-decoration: none;
+    font-size: 11px;
+}
+#wg-resources a.wg-hub-link:hover {
+    text-decoration: underline;
+}
+
+#wg-resource-list {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    max-height: 100px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+#wg-resource-list a {
+    color: var(--wg-text);
+    text-decoration: none;
+    padding: 5px 8px;
+    border-radius: 6px;
+    background: var(--wg-hover);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 11px;
+    transition: background 0.15s;
+}
+#wg-resource-list a:hover {
+    background: var(--wg-bg-input);
+}
+
+/* Custom scrollbar for resource list */
+#wg-resource-list::-webkit-scrollbar { width: 4px; }
+#wg-resource-list::-webkit-scrollbar-track { background: transparent; }
+#wg-resource-list::-webkit-scrollbar-thumb { background: var(--wg-border); border-radius: 4px; }
+#wg-resource-list::-webkit-scrollbar-thumb:hover { background: var(--wg-text-muted); }
+
+/* ─── Toast ─── */
+#wg-toast-container {
+    position: absolute;
+    bottom: -44px;
+    left: 0;
+    right: 0;
+    display: flex;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.3s;
+    pointer-events: none;
+}
+
+#wg-toast-text {
+    background: var(--wg-bg-card);
+    color: var(--wg-text);
+    border: 1px solid var(--wg-border);
+    border-left: 3px solid var(--wg-primary);
+    padding: 7px 14px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 500;
+    box-shadow: var(--wg-shadow);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 90%;
+}
+
+/* ─── Calibration Backdrop ─── */
+#wg-calibration-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: var(--wg-bg);
+    z-index: 2147483646;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    color: var(--wg-text);
+    flex-direction: column;
+    gap: 8px;
+}
+
+.wg-calibration-title {
+    font-family: 'Outfit', 'Inter', system-ui, sans-serif;
+    font-size: 24px;
+    font-weight: 600;
+    text-align: center;
+}
+
+.wg-calibration-subtitle {
+    font-size: 14px;
+    color: var(--wg-text-muted);
+    text-align: center;
+}
+
+.wg-calibration-progress {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--wg-primary);
+    margin-top: 8px;
+}
+
+/* ─── Calibration Targets ─── */
+.wg-calibration-dot {
+    width: 28px;
+    height: 28px;
+    background: transparent;
+    border: 3px solid var(--wg-primary);
+    border-radius: 50%;
+    position: fixed;
+    z-index: 2147483647;
+    cursor: pointer;
+    box-shadow: 0 0 12px rgba(59, 130, 246, 0.35);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transform: translate(-50%, -50%);
+}
+
+.wg-calibration-dot::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 8px;
+    height: 8px;
+    background: var(--wg-primary);
+    border-radius: 50%;
+    transition: all 0.3s;
+}
+
+.wg-calibration-dot:hover {
+    transform: translate(-50%, -50%) scale(1.2);
+    box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+}
+
+.wg-calibration-dot.calibrated {
+    border-color: var(--wg-success);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.5);
+    transform: translate(-50%, -50%) scale(0.85);
+    pointer-events: none;
+}
+
+.wg-calibration-dot.calibrated::after {
+    background: var(--wg-success);
+    width: 12px;
+    height: 12px;
+}

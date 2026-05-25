@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGazer | Project Structure</title>
+    <link rel="stylesheet" href="modern-docs.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="animate-fade-in">
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <i data-lucide="eye"></i>
+                <h1>WebGazer</h1>
+            </div>
+            <nav>
+                <a href="project-overview.html">Overview</a>
+                <a href="project-structure.html" class="active">Structure</a>
+                <a href="technology-stack.html">Tech Stack</a>
+                <a href="working-status.html">Status</a>
+                <a href="system-report.html">Report</a>
+                <a href="how-it-works.html">How it Works</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h2>Monorepo Architecture</h2>
+            <p>Our codebase is organized as a clean, modular pnpm monorepo for maximum scalability and developer productivity.</p>
+        </section>
+
+        <div class="grid">
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="server"></i></div>
+                <h3>apps/server</h3>
+                <p>Node.js & Socket.io backend. Handles session management, AI report generation via Ollama, and real-time event distribution.</p>
+            </div>
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="monitor"></i></div>
+                <h3>apps/dashboard2</h3>
+                <p>Modern React & Mantine frontend. Provides teachers with real-time analytics, student timelines, and historical reports.</p>
+            </div>
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="puzzle"></i></div>
+                <h3>apps/extension</h3>
+                <p>Chrome extension for students. Captures attention metrics and provides the EduGazer AI recovery assistant.</p>
+            </div>
+        </div>
+
+        <section style="margin-top: 4rem;">
+            <div class="glass-panel" style="padding: 2rem;">
+                <h3 style="margin-bottom: 1.5rem;">Directory Breakdown</h3>
+                <pre>
+webgazer/
+├── apps/
+│   ├── server/           # Express API & Socket.io
+│   ├── dashboard2/       # React Admin Dashboard
+│   ├── extension/        # Student Tracking Extension
+│   ├── extension-teacher/ # Experimental Teacher Extension
+│   └── uploads/          # Session resources (notes)
+├── dev/                  # Development scripts and tools
+├── html/                 # Documentation & Static resources
+└── package.json          # Monorepo configuration
+                </pre>
+            </div>
+        </section>
+    </div>
+
+    <script>
+      lucide.createIcons();
+    </script>
+</body>
+</html>

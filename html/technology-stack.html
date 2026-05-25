@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGazer | Technology Stack</title>
+    <link rel="stylesheet" href="modern-docs.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="animate-fade-in">
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <i data-lucide="eye"></i>
+                <h1>WebGazer</h1>
+            </div>
+            <nav>
+                <a href="project-overview.html">Overview</a>
+                <a href="project-structure.html">Structure</a>
+                <a href="technology-stack.html" class="active">Tech Stack</a>
+                <a href="working-status.html">Status</a>
+                <a href="system-report.html">Report</a>
+                <a href="how-it-works.html">How it Works</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h2>The Tech Under the Hood</h2>
+            <p>We leverage modern, high-performance tools to build a seamless learning experience.</p>
+        </section>
+
+        <div class="grid">
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="layout"></i></div>
+                <h3>Frontend</h3>
+                <p><strong>React 19 & Vite</strong> for a blazing-fast dashboard. <strong>Mantine UI</strong> for a premium, accessible component library.</p>
+            </div>
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="cpu"></i></div>
+                <h3>Backend</h3>
+                <p><strong>Node.js & Express</strong> with <strong>Socket.IO</strong> for real-time duplex communication between extension and dashboard.</p>
+            </div>
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="bot"></i></div>
+                <h3>Artificial Intelligence</h3>
+                <p><strong>Ollama (Llama 3.2)</strong> powers our local LLM infrastructure for report generation and real-time content recovery.</p>
+            </div>
+            <div class="glass-panel card">
+                <div class="card-icon"><i data-lucide="database"></i></div>
+                <h3>Data Persistence</h3>
+                <p><strong>SQLite</strong> with optimized indexing for low-latency event logging and session management.</p>
+            </div>
+        </div>
+
+        <section style="margin-top: 4rem;">
+            <div class="glass-panel" style="padding: 2.5rem;">
+                <h3 style="margin-bottom: 1.5rem;">Infrastructure Highlights</h3>
+                <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-top: 0;">
+                    <div>
+                        <h4 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;">Package Manager</h4>
+                        <p style="font-weight: 600;">pnpm workspaces</p>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;">Charts</h4>
+                        <p style="font-weight: 600;">Recharts & Mantine Charts</p>
+                    </div>
+                    <div>
+                        <h4 style="font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase;">Storage</h4>
+                        <p style="font-weight: 600;">Filesystem + SQLite</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+      lucide.createIcons();
+    </script>
+</body>
+</html>

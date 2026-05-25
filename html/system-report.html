@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WebGazer | System Report</title>
+    <link rel="stylesheet" href="modern-docs.css">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        .report-content {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 4rem;
+            border-radius: 1rem;
+            box-shadow: var(--shadow-lg);
+        }
+        .report-content h2 {
+            font-size: 2rem;
+            margin-top: 3rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--primary-light);
+            padding-bottom: 0.5rem;
+        }
+        .report-content h3 {
+            font-size: 1.5rem;
+            margin-top: 2rem;
+            margin-bottom: 1rem;
+            color: var(--secondary);
+        }
+        .report-content p {
+            margin-bottom: 1.5rem;
+            font-size: 1.1rem;
+            color: #334155;
+            text-align: justify;
+        }
+        .report-content ul, .report-content ol {
+            margin-bottom: 1.5rem;
+            margin-left: 1.5rem;
+        }
+        .report-content li {
+            margin-bottom: 0.75rem;
+            font-size: 1.1rem;
+            color: #334155;
+        }
+        .toc {
+            background: var(--bg-main);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            margin-bottom: 3rem;
+        }
+        .toc h4 {
+            margin-bottom: 1rem;
+            text-transform: uppercase;
+            font-size: 0.875rem;
+            color: var(--text-muted);
+            letter-spacing: 0.05em;
+        }
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+        .toc a {
+            text-decoration: none;
+            color: var(--primary);
+            font-weight: 500;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="animate-fade-in">
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <i data-lucide="eye"></i>
+                <h1>WebGazer</h1>
+            </div>
+            <nav>
+                <a href="project-overview.html">Overview</a>
+                <a href="project-structure.html">Structure</a>
+                <a href="technology-stack.html">Tech Stack</a>
+                <a href="working-status.html">Status</a>
+                <a href="system-report.html" class="active">Report</a>
+                <a href="how-it-works.html">How it Works</a>
+            </nav>
+        </header>
+
+        <section class="hero">
+            <h2>System Analysis Report</h2>
+            <p>A comprehensive technical and pedagogical breakdown of the WebGazer ecosystem for academic submission.</p>
+        </section>
+
+        <article class="report-content animate-fade-in">
+            <div class="toc">
+                <h4>Table of Contents</h4>
+                <ul>
+                    <li><a href="#introduction">1. Executive Summary & Introduction</a></li>
+                    <li><a href="#architecture">2. System Architecture</a></li>
+                    <li><a href="#technical">3. Technical Implementation</a></li>
+                    <li><a href="#ai">4. Artificial Intelligence & Analytics</a></li>
+                    <li><a href="#impact">5. Educational Impact</a></li>
+                    <li><a href="#future">6. Conclusion & Roadmap</a></li>
+                </ul>
+            </div>
+
+            <h2 id="introduction">1. Executive Summary & Introduction</h2>
+            <p>
+                In the shift towards digital and hybrid learning environments, maintaining student engagement has become the primary challenge for educators. <strong>WebGazer</strong> is an intelligent pedagogical ecosystem designed to bridge the visibility gap between teachers and students. Unlike traditional proctoring tools, WebGazer focuses on <em>support</em> rather than surveillance, using advanced telemetry and generative AI to enhance the learning experience.
+            </p>
+            <p>
+                The platform provides real-time attention tracking, automated content recovery for students, and data-driven pedagogical insights for teachers, all while maintaining a strict privacy-first architecture where data is processed locally whenever possible.
+            </p>
+
+            <h2 id="architecture">2. System Architecture</h2>
+            <p>
+                WebGazer is built as a high-performance <strong>Monorepo</strong> using the <code>pnpm</code> workspace manager. This structure ensures atomic updates across all system components and promotes code reuse between the frontend and backend modules.
+            </p>
+            <h3>Core Modules:</h3>
+            <ul>
+                <li><strong>Backend API (Node.js/Express):</strong> The central nervous system that manages session persistence, real-time event routing via Socket.io, and interfaces with the local AI engine.</li>
+                <li><strong>Teacher Dashboard (React/Mantine):</strong> A sophisticated single-page application (SPA) that transforms raw event data into actionable visualizations, student timelines, and session reports.</li>
+                <li><strong>Student Extension (Chrome/Manifest V3):</strong> A lightweight client-side collector that monitors engagement metrics in Google Meet and provides the EduGazer AI assistant to students.</li>
+            </ul>
+
+            <h2 id="technical">3. Technical Implementation</h2>
+            <p>
+                The system relies on a low-latency <strong>Real-Time Duplex Pipeline</strong>. When a student joins a session, a Socket.io connection is established between the Chrome extension and the central server.
+            </p>
+            <ul>
+                <li><strong>Event Stream:</strong> Attention metrics (focused, distracted, offline) are emitted every few seconds.</li>
+                <li><strong>State Synchronization:</strong> The server acts as a state coordinator, broadcasting student status updates instantaneously to the Teacher Dashboard.</li>
+                <li><strong>Data Persistence:</strong> All sessions, student profiles, and events are stored in a highly optimized SQLite database, ensuring fast lookups for historical reporting.</li>
+            </ul>
+
+            <h2 id="ai">4. Artificial Intelligence & Analytics</h2>
+            <p>
+                The cornerstone of WebGazer's intelligence is the integration of <strong>Ollama (Llama 3.2 model)</strong>. This allows for complex linguistic and pedagogical analysis without reliance on expensive cloud-based LLM APIs.
+            </p>
+            <ul>
+                <li><strong>Automated Session Reports:</strong> At the end of a class, the system analyzes transcripts and attention heatmaps to generate a Markdown report with pedagogical recommendations.</li>
+                <li><strong>EduGazer AI Recovery:</strong> If a student is marked as "distracted" for a significant period, the AI tracks the missed meeting transcript and provides a concise "Recovery Summary" once they return to a focused state.</li>
+                <li><strong>Classroom Discourse Analysis:</strong> The AI identifies moments of confusion or high engagement by analyzing student queries and chat interactions.</li>
+            </ul>
+
+            <h2 id="impact">5. Educational Impact</h2>
+            <p>
+                WebGazer empowers educators by providing them with "digital peripheral vision." Instead of guessing student engagement, teachers can identify at-risk students in real-time and provide immediate interventions through the "Nudge" system. 
+            </p>
+            <p>
+                For students, the platform provides a safety net. The AI-powered content recovery ensures that external distractions don't lead to permanent learning gaps, fostering a more resilient and supportive digital classroom.
+            </p>
+
+            <h2 id="future">6. Conclusion & Roadmap</h2>
+            <p>
+                WebGazer represents a significant step forward in ethical, AI-assisted education. While the core infrastructure (Server and Dashboard) is highly mature, the next phase of development focuses on realigning the Chrome extension to leverage native meeting link capture and screen-based engagement metrics, moving away from legacy eye-tracking libraries.
+            </p>
+            <p>
+                Future work includes expanding the platform to support additional video conferencing tools like Zoom and Microsoft Teams, and introducing more granular student self-reflection dashboards.
+            </p>
+        </article>
+    </div>
+
+    <script>
+      lucide.createIcons();
+    </script>
+</body>
+</html>

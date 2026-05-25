@@ -1,0 +1,69 @@
+/* ─── WebGazer theme tokens ─── */
+/* Light mode (default) */
+:root,
+[data-mantine-color-scheme="light"] {
+  --wg-bg: #f8fafc;
+  --wg-bg-card: #ffffff;
+  --wg-bg-input: #f1f5f9;
+  --wg-border: rgba(0, 0, 0, 0.12);
+  --wg-border-subtle: rgba(0, 0, 0, 0.06);
+  --wg-text: #0f172a;
+  --wg-text-muted: #64748b;
+  --wg-overlay: rgba(255, 255, 255, 0.8);
+  --wg-hover: rgba(0, 0, 0, 0.04);
+  --wg-gradient-start: #f1f5f9;
+  --wg-gradient-end: #e2e8f0;
+  --wg-scrollbar: rgba(0, 0, 0, 0.15);
+  --wg-scrollbar-hover: rgba(0, 0, 0, 0.25);
+}
+
+/* Dark mode */
+[data-mantine-color-scheme="dark"] {
+  --wg-bg: #0f172a;
+  --wg-bg-card: #1e293b;
+  --wg-bg-input: rgba(0, 0, 0, 0.25);
+  --wg-border: rgba(255, 255, 255, 0.12);
+  --wg-border-subtle: rgba(255, 255, 255, 0.06);
+  --wg-text: #f1f5f9;
+  --wg-text-muted: #94a3b8;
+  --wg-overlay: rgba(15, 23, 42, 0.8);
+  --wg-hover: rgba(255, 255, 255, 0.04);
+  --wg-gradient-start: #1e293b;
+  --wg-gradient-end: #0f172a;
+  --wg-scrollbar: rgba(255, 255, 255, 0.1);
+  --wg-scrollbar-hover: rgba(255, 255, 255, 0.2);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--wg-bg);
+  color: var(--wg-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--wg-scrollbar);
+  border-radius: 10px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--wg-scrollbar-hover);
+}
+
+.glass-panel {
+  background: var(--wg-overlay);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--wg-border-subtle);
+  border-radius: 12px;
+}
